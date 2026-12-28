@@ -1,0 +1,6 @@
+{
+  "name": "RupeeFlow - Cash Flow & Safe-to-Spend Planner",
+  "description": "Offline-first personal finance planner and cash flow forecast in Indian Rupees (₹) with Safe-to-Spend engine, 31-day timeline, and What-If simulator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
