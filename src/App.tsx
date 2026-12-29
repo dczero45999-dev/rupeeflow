@@ -23,6 +23,7 @@ import { TransactionList } from './components/TransactionList';
 import { TransactionModal } from './components/TransactionModal';
 import { DayBreakdownModal } from './components/DayBreakdownModal';
 import { SettingsModal } from './components/SettingsModal';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import {
   Plus,
   ShieldCheck,
@@ -662,6 +663,9 @@ export default function App() {
         language={language}
         onToggleLanguage={handleToggleLanguage}
       />
+
+      {/* Offline Connectivity Status Banner */}
+      <OfflineIndicator language={language} />
 
       {/* Toast Feedback Notification */}
       {toastMessage && (

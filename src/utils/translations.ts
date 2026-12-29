@@ -259,6 +259,14 @@ export const TRANSLATIONS = {
     downloadJsonBackup: 'Download JSON Backup',
     restoreJson: 'Restore / Import from JSON file',
     offlineNotice: '100% Offline-First: All records and balances live purely in your browser\'s LocalStorage. No data is sent over the internet.',
+
+    // PWA Installation
+    installApp: 'Install App',
+    installOnIos: 'Install on iPhone',
+    iosInstallTitle: 'Install RupeeFlow on iPhone',
+    iosInstallStep1: 'Tap the Share icon in Safari bottom bar.',
+    iosInstallStep2: 'Scroll down and tap "Add to Home Screen".',
+    iosInstallGotIt: 'Got it',
   },
 
   ml: {
@@ -519,6 +527,14 @@ export const TRANSLATIONS = {
     downloadJsonBackup: 'JSON ബാക്കപ്പ് ഡൗൺലോഡ് ചെയ്യുക',
     restoreJson: 'JSON ബാക്കപ്പിൽ നിന്ന് റീസ്റ്റോർ ചെയ്യുക',
     offlineNotice: '100% ഓഫ്‌ലൈൻ: നിങ്ങളുടെ വിവരങ്ങൾ നിങ്ങളുടെ ബ്രൗസറിൽ മാത്രമേ സൂക്ഷിക്കപ്പെടുന്നുള്ളൂ. ഇൻ്റർനെറ്റിലേക്ക് അയക്കില്ല.',
+
+    // PWA Installation
+    installApp: 'ഇൻസ്റ്റാൾ ചെയ്യുക',
+    installOnIos: 'ഐഫോണിൽ ഇൻസ്റ്റാൾ',
+    iosInstallTitle: 'റുപ്പീഫ്ലോ ഐഫോണിൽ ഇൻസ്റ്റാൾ ചെയ്യാം',
+    iosInstallStep1: 'സഫാരിയിലെ ഷെയർ (Share) ചിഹ്നം അമർത്തുക.',
+    iosInstallStep2: 'താഴേക്ക് സ്ക്രോൾ ചെയ്ത് "Add to Home Screen" തിരഞ്ഞെടുക്കുക.',
+    iosInstallGotIt: 'മനസ്സിലായി',
   },
 };
 

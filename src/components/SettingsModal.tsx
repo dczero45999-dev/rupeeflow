@@ -16,6 +16,7 @@ import {
   Globe,
   CalendarCheck,
 } from 'lucide-react';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -461,6 +462,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </button>
               </div>
             )}
+          </div>
+
+          {/* Section 3B: Progressive Web App (PWA) Install */}
+          <div className="pt-4 border-t border-slate-800 space-y-2">
+            <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              {t.installApp}
+            </h4>
+            <PWAInstallButton language={language} variant="settings" />
           </div>
 
           {/* Section 4: Export & Backup */}

@@ -2,6 +2,7 @@ import React from 'react';
 import { Language } from '../types/finance';
 import { TRANSLATIONS } from '../utils/translations';
 import { Plus, Settings, Globe, Eye, EyeOff } from 'lucide-react';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface NavbarProps {
   onOpenAddModal: () => void;
@@ -144,6 +145,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               {language === 'en' ? 'മ' : 'EN'}
             </span>
           </button>
+
+          {/* PWA Install Button */}
+          <PWAInstallButton language={language} variant="nav" />
 
           {/* Settings Button */}
           <button

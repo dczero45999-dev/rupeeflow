@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <linearGradient id="innerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#022c22" stop-opacity="0.9" />
+    </linearGradient>
+    <linearGradient id="glowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="16" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Full bleed background -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+
+  <!-- Outer subtle emerald border -->
+  <rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="#10b981" stroke-opacity="0.25" stroke-width="4" />
+
+  <!-- Inner glowing glass card -->
+  <rect x="48" y="48" width="416" height="416" rx="80" fill="url(#innerGrad)" stroke="url(#glowGrad)" stroke-width="6" />
+
+  <!-- Ambient light glow circle behind symbol -->
+  <circle cx="256" cy="256" r="140" fill="#10b981" fill-opacity="0.12" filter="url(#glow)" />
+
+  <!-- Rupee Symbol glyph path for crisp rendering across all platforms -->
+  <g fill="#ffffff" filter="url(#glow)">
+    <!-- Top Horizontal Bar -->
+    <rect x="156" y="140" width="200" height="30" rx="8" fill="url(#glowGrad)" />
+    <!-- Second Horizontal Bar -->
+    <rect x="156" y="194" width="180" height="28" rx="8" fill="url(#glowGrad)" />
+    <!-- Central Vertical Stem & Upper Arc -->
+    <path d="M 196 140 L 196 372 C 196 380 188 388 180 388 L 176 388 C 168 388 160 380 160 372 L 160 148 C 160 144 164 140 168 140 Z" fill="#ffffff" />
+    <!-- Curved Rupee Head -->
+    <path d="M 196 170 Q 320 170 320 236 Q 320 300 216 304 L 196 304 Z" fill="none" stroke="#ffffff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Diagonal Lower Leg -->
+    <path d="M 230 290 L 336 384" stroke="#ffffff" stroke-width="34" stroke-linecap="round" />
+  </g>
+
+  <!-- Cash Flow upward dynamic accent dot -->
+  <circle cx="344" cy="154" r="12" fill="#34d399" />
+</svg>
