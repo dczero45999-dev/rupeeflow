@@ -2,9 +2,14 @@ import {
   Budget503020Metrics,
   Category,
   CategorySpend,
+  ChittyLoanItem,
   DailyForecastPoint,
   FinanceItem,
+  FinancialGoal,
   FinancialMetrics,
+  NightCheckIn,
+  ParsedSMS,
+  SinkingFund,
   UserSettings,
   WeeklyPaydayInfo,
   WhatIfState,
@@ -14,6 +19,10 @@ import { getWeekdayName } from './translations';
 export const STORAGE_KEYS = {
   ITEMS: 'rupeeflow_finance_items_v1',
   SETTINGS: 'rupeeflow_user_settings_v1',
+  SINKING_FUNDS: 'rupeeflow_sinking_funds_v1',
+  CHITTY_LOANS: 'rupeeflow_chitty_loans_v1',
+  GOALS: 'rupeeflow_goals_v1',
+  NIGHT_CHECKINS: 'rupeeflow_night_checkins_v1',
 };
 
 export const INITIAL_SETTINGS: UserSettings = {
@@ -22,10 +31,25 @@ export const INITIAL_SETTINGS: UserSettings = {
   selectedMonth: new Date().getMonth(),
   selectedYear: new Date().getFullYear(),
   language: 'en',
+  theme: 'dark',
+  userName: 'Friend',
+  streakCount: 6,
+  lastCheckInDate: '',
+  dailySavingsJar: 1400,
+  largeText: false,
+  pinEnabled: false,
+  pinCode: '',
   hideBalances: false,
   weeklyPaydayEnabled: true,
   weeklyPaydayDay: 5, // Friday
   weeklyPaydayAmount: 5000,
+  customCurrencyRates: {
+    AED: 23.2,
+    SAR: 22.6,
+    QAR: 23.3,
+    OMR: 220,
+    KWD: 275,
+  },
 };
 
 export const INITIAL_ITEMS: FinanceItem[] = [
@@ -482,17 +506,25 @@ export const CATEGORY_BUCKETS: Record<Category, 'needs' | 'wants' | 'savings'> =
   'Groceries & Provisions': 'needs',
   'Utilities & Bills': 'needs',
   'Petrol & Fuel': 'needs',
+  'Auto & Bus': 'needs',
+  'Gold Loan': 'needs',
+  'Home & Family': 'needs',
   'Fuel & Commute': 'needs',
   'Healthcare & Medical': 'needs',
   'Insurance': 'needs',
 
+  'Chai & Snacks': 'wants',
+  'Food Out': 'wants',
   'Pocket Money': 'wants',
   'Dining & Outing': 'wants',
   'Shopping & Lifestyle': 'wants',
+  'Movies & Fun': 'wants',
   'Subscriptions / OTT': 'wants',
   'Other': 'wants',
 
   'SIP / Mutual Funds': 'savings',
+  'KSFE / Chitty': 'savings',
+  'Festival & Sinking': 'savings',
   'Investments / Dividend': 'savings',
   'Salary': 'savings',
   'Freelance': 'savings',
@@ -968,6 +1000,14 @@ export function loadUserSettings(): UserSettings {
       selectedYear:
         typeof parsed.selectedYear === 'number' ? parsed.selectedYear : new Date().getFullYear(),
       language: parsed.language === 'ml' ? 'ml' : 'en',
+      theme: parsed.theme === 'light' ? 'light' : 'dark',
+      userName: typeof parsed.userName === 'string' && parsed.userName ? parsed.userName : INITIAL_SETTINGS.userName,
+      streakCount: typeof parsed.streakCount === 'number' ? parsed.streakCount : INITIAL_SETTINGS.streakCount,
+      lastCheckInDate: typeof parsed.lastCheckInDate === 'string' ? parsed.lastCheckInDate : '',
+      dailySavingsJar: typeof parsed.dailySavingsJar === 'number' ? parsed.dailySavingsJar : INITIAL_SETTINGS.dailySavingsJar,
+      largeText: Boolean(parsed.largeText),
+      pinEnabled: Boolean(parsed.pinEnabled),
+      pinCode: typeof parsed.pinCode === 'string' ? parsed.pinCode : '',
       hideBalances: Boolean(parsed.hideBalances),
       weeklyPaydayEnabled:
         typeof parsed.weeklyPaydayEnabled === 'boolean'
@@ -981,6 +1021,7 @@ export function loadUserSettings(): UserSettings {
         typeof parsed.weeklyPaydayAmount === 'number'
           ? parsed.weeklyPaydayAmount
           : INITIAL_SETTINGS.weeklyPaydayAmount,
+      customCurrencyRates: parsed.customCurrencyRates || INITIAL_SETTINGS.customCurrencyRates,
     };
   } catch (e) {
     console.warn('Failed to parse settings from localStorage', e);
@@ -1185,3 +1226,416 @@ export function exportToJSON(items: FinanceItem[], settings: UserSettings): void
   link.click();
   document.body.removeChild(link);
 }
+
+// ==========================================
+// KERALA SPECIFIC SINKING FUNDS & CHITTY
+// ==========================================
+
+export const INITIAL_SINKING_FUNDS: SinkingFund[] = [
+  {
+    id: 'sink-onam',
+    title: 'Onam Feast & New Clothes',
+    titleMl: 'ഓണം ആഘോഷം & കോടിവസ്ത്രം',
+    targetAmount: 25000,
+    savedAmount: 14000,
+    targetMonth: 'August / September',
+    category: 'festival',
+    icon: 'Sparkles',
+    color: '#10b981',
+  },
+  {
+    id: 'sink-vishu',
+    title: 'Vishu Kaineettam & Feast',
+    titleMl: 'വിഷു കൈനീട്ടം & സദ്യ',
+    targetAmount: 15000,
+    savedAmount: 6500,
+    targetMonth: 'April',
+    category: 'festival',
+    icon: 'Sun',
+    color: '#f59e0b',
+  },
+  {
+    id: 'sink-school',
+    title: 'School / College Fees & Books',
+    titleMl: 'സ്കൂൾ / കോളേജ് ഫീസ് & പുസ്തകങ്ങൾ',
+    targetAmount: 35000,
+    savedAmount: 22000,
+    targetMonth: 'May / June',
+    category: 'education',
+    icon: 'GraduationCap',
+    color: '#06b6d4',
+  },
+  {
+    id: 'sink-vehicle',
+    title: 'Bike / Car Insurance & Tax',
+    titleMl: 'വാഹന ഇൻഷുറൻസ് & ടാക്സ്',
+    targetAmount: 9000,
+    savedAmount: 5500,
+    targetMonth: 'Annual Renewal',
+    category: 'vehicle',
+    icon: 'Shield',
+    color: '#8b5cf6',
+  },
+  {
+    id: 'sink-emergency',
+    title: 'Kerala Emergency Medical Buffer',
+    titleMl: 'അടിയന്തിര മെഡിക്കൽ ഫണ്ട്',
+    targetAmount: 50000,
+    savedAmount: 32000,
+    targetMonth: 'Ongoing Buffer',
+    category: 'emergency',
+    icon: 'HeartPulse',
+    color: '#f43f5e',
+  },
+];
+
+export const INITIAL_CHITTY_LOANS: ChittyLoanItem[] = [
+  {
+    id: 'chitty-1',
+    title: 'KSFE 40-Month Chitty (₹2 Lakhs)',
+    titleMl: 'കെ.എസ്.എഫ്.ഇ 40 മാസ ചിട്ടി',
+    type: 'chitty',
+    monthlyAmount: 5000,
+    dividendDiscount: 750,
+    dueDay: 10,
+    totalMonths: 40,
+    paidMonths: 14,
+    principalAmount: 200000,
+    institution: 'KSFE Branch',
+    isPaidThisMonth: false,
+    note: 'Auction dividend deduction ₹750/mo applied',
+  },
+  {
+    id: 'loan-gold',
+    title: 'Muthoot / Bank Gold Loan',
+    titleMl: 'മുത്തൂറ്റ് സ്വർണ്ണപ്പണയം (പലിശ)',
+    type: 'gold_loan',
+    monthlyAmount: 540,
+    dueDay: 15,
+    principalAmount: 60000,
+    interestRatePerMonth: 0.9,
+    institution: 'Muthoot Finance / Bank',
+    isPaidThisMonth: false,
+    note: '4 sovereigns pledged at 0.9% monthly interest',
+  },
+  {
+    id: 'bill-kseb',
+    title: 'KSEB Electricity Bill',
+    titleMl: 'കെ.എസ്.ഇ.ബി വൈദ്യുതി ബിൽ',
+    type: 'bill',
+    monthlyAmount: 1850,
+    dueDay: 18,
+    institution: 'KSEB',
+    isPaidThisMonth: false,
+    note: 'Bi-monthly household power bill',
+  },
+  {
+    id: 'emi-bike',
+    title: 'Two-Wheeler Loan EMI',
+    titleMl: 'ടൂവീലർ ലോൺ ഇ.എം.ഐ',
+    type: 'emi',
+    monthlyAmount: 3200,
+    dueDay: 5,
+    totalMonths: 24,
+    paidMonths: 11,
+    principalAmount: 75000,
+    institution: 'Federal Bank',
+    isPaidThisMonth: true,
+    note: 'Auto-debit ECS on 5th of every month',
+  },
+];
+
+export const INITIAL_GOALS: FinancialGoal[] = [
+  {
+    id: 'goal-gold',
+    title: '1 Sovereign Gold Coin (8g)',
+    titleMl: '1 പവൻ സ്വർണ്ണം',
+    targetAmount: 58000,
+    savedAmount: 24000,
+    timeframeMonths: 6,
+    icon: 'Coins',
+    category: 'Gold',
+  },
+  {
+    id: 'goal-bike',
+    title: 'Electric Scooter / Bike',
+    titleMl: 'ഇലക്ട്രിക് സ്കൂട്ടർ',
+    targetAmount: 120000,
+    savedAmount: 48000,
+    timeframeMonths: 12,
+    icon: 'Bike',
+    category: 'Vehicle',
+  },
+  {
+    id: 'goal-trip',
+    title: 'Wayanad / Munnar Family Trip',
+    titleMl: 'വയനാട് / മൂന്നാർ യാത്ര',
+    targetAmount: 18000,
+    savedAmount: 11000,
+    timeframeMonths: 3,
+    icon: 'Compass',
+    category: 'Travel',
+  },
+  {
+    id: 'goal-house',
+    title: 'Home Renovation / Painting',
+    titleMl: 'വീട് അറ്റകുറ്റപ്പണി / പെയിന്റിംഗ്',
+    targetAmount: 200000,
+    savedAmount: 75000,
+    timeframeMonths: 24,
+    icon: 'Home',
+    category: 'Home',
+  },
+];
+
+export function loadSinkingFunds(): SinkingFund[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.SINKING_FUNDS);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEYS.SINKING_FUNDS, JSON.stringify(INITIAL_SINKING_FUNDS));
+      return INITIAL_SINKING_FUNDS;
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : INITIAL_SINKING_FUNDS;
+  } catch (e) {
+    return INITIAL_SINKING_FUNDS;
+  }
+}
+
+export function saveSinkingFunds(funds: SinkingFund[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.SINKING_FUNDS, JSON.stringify(funds));
+  } catch (e) {
+    console.error('Failed to save sinking funds', e);
+  }
+}
+
+export function loadChittyLoans(): ChittyLoanItem[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.CHITTY_LOANS);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEYS.CHITTY_LOANS, JSON.stringify(INITIAL_CHITTY_LOANS));
+      return INITIAL_CHITTY_LOANS;
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : INITIAL_CHITTY_LOANS;
+  } catch (e) {
+    return INITIAL_CHITTY_LOANS;
+  }
+}
+
+export function saveChittyLoans(loans: ChittyLoanItem[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.CHITTY_LOANS, JSON.stringify(loans));
+  } catch (e) {
+    console.error('Failed to save chitty & loans', e);
+  }
+}
+
+export function loadFinancialGoals(): FinancialGoal[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.GOALS);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEYS.GOALS, JSON.stringify(INITIAL_GOALS));
+      return INITIAL_GOALS;
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : INITIAL_GOALS;
+  } catch (e) {
+    return INITIAL_GOALS;
+  }
+}
+
+export function saveFinancialGoals(goals: FinancialGoal[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.GOALS, JSON.stringify(goals));
+  } catch (e) {
+    console.error('Failed to save financial goals', e);
+  }
+}
+
+export function loadNightCheckIns(): NightCheckIn[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.NIGHT_CHECKINS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+export function saveNightCheckIns(checkins: NightCheckIn[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.NIGHT_CHECKINS, JSON.stringify(checkins));
+  } catch (e) {
+    console.error('Failed to save night check-ins', e);
+  }
+}
+
+// Smart SMS & Quick Text Parser
+export function parseBankOrQuickSMS(raw: string): ParsedSMS[] {
+  const text = raw.trim();
+  if (!text) return [];
+
+  const results: ParsedSMS[] = [];
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  // 1. Shorthand list check: e.g. "chai 15, petrol 100", "lunch 120\nauto 50"
+  const lines = text.split(/[\n,;]+/);
+  let isShorthandList = true;
+
+  const shorthandItems: ParsedSMS[] = [];
+  for (const line of lines) {
+    const cleanLine = line.trim();
+    if (!cleanLine) continue;
+
+    // Pattern like: "chai 15" or "tea 20" or "petrol 200" or "15 chai"
+    const match1 = cleanLine.match(/^([a-zA-Z\s/&-]+?)\s*(?:rs\.?|inr|₹)?\s*(\d+(?:\.\d{1,2})?)$/i);
+    const match2 = cleanLine.match(/^(?:rs\.?|inr|₹)?\s*(\d+(?:\.\d{1,2})?)\s+([a-zA-Z\s/&-]+)$/i);
+
+    if (match1) {
+      const title = match1[1].trim();
+      const amount = parseFloat(match1[2]);
+      if (amount > 0 && title.length > 1 && !/debited|credited|account|balance/i.test(title)) {
+        shorthandItems.push({
+          amount,
+          type: 'debit',
+          merchant: title.charAt(0).toUpperCase() + title.slice(1),
+          category: inferCategoryFromText(title),
+          date: todayStr,
+          rawText: cleanLine,
+        });
+        continue;
+      }
+    } else if (match2) {
+      const amount = parseFloat(match2[1]);
+      const title = match2[2].trim();
+      if (amount > 0 && title.length > 1 && !/debited|credited|account|balance/i.test(title)) {
+        shorthandItems.push({
+          amount,
+          type: 'debit',
+          merchant: title.charAt(0).toUpperCase() + title.slice(1),
+          category: inferCategoryFromText(title),
+          date: todayStr,
+          rawText: cleanLine,
+        });
+        continue;
+      }
+    }
+
+    // If any non-empty line isn't a shorthand, we consider it a regular SMS
+    isShorthandList = false;
+    break;
+  }
+
+  if (isShorthandList && shorthandItems.length > 0) {
+    return shorthandItems;
+  }
+
+  // 2. Full Bank/UPI SMS parsing
+  // Find amount
+  const amountMatch = text.match(/(?:Rs\.?|INR|₹)\s*([\d,]+(?:\.\d{1,2})?)/i) ||
+    text.match(/([\d,]+(?:\.\d{1,2})?)\s*(?:Rs\.?|INR|₹)/i);
+
+  if (!amountMatch) {
+    // Fallback: look for naked number
+    const nakedNum = text.match(/\b(\d{2,6}(?:\.\d{1,2})?)\b/);
+    if (!nakedNum) return [];
+  }
+
+  const rawAmountStr = amountMatch ? amountMatch[1].replace(/,/g, '') : '0';
+  const amount = parseFloat(rawAmountStr);
+  if (isNaN(amount) || amount <= 0) return [];
+
+  // Determine Type (Debit vs Credit)
+  const isCredit = /credited|received|deposited|refund/i.test(text);
+  const type: 'debit' | 'credit' = isCredit ? 'credit' : 'debit';
+
+  // Extract Merchant / Counterparty
+  let merchant = 'Payment / Expense';
+  const toMatch = text.match(/(?:to|at|vpa|paid to|info|transfer to|spent at)\s+([A-Za-z0-9\s&._'-]+?)(?:\s+(?:on|via|ref|upi|avl|bal|a\/c|\.|$))/i);
+  if (toMatch && toMatch[1]) {
+    merchant = toMatch[1].trim();
+  } else {
+    // check bank keywords
+    if (/swiggy/i.test(text)) merchant = 'Swiggy';
+    else if (/zomato/i.test(text)) merchant = 'Zomato';
+    else if (/petrol|fuel|hpcl|indianoil|bpcl/i.test(text)) merchant = 'Petrol Pump';
+    else if (/milma/i.test(text)) merchant = 'Milma Booth';
+    else if (/ksfe/i.test(text)) merchant = 'KSFE Chitty';
+    else if (/kseb/i.test(text)) merchant = 'KSEB Power';
+    else if (/chai|tea/i.test(text)) merchant = 'Chai Shop';
+  }
+
+  // Infer Category
+  const category = inferCategoryFromText(`${merchant} ${text}`);
+
+  results.push({
+    amount,
+    type,
+    merchant: merchant.slice(0, 32),
+    category,
+    date: todayStr,
+    rawText: text,
+  });
+
+  return results;
+}
+
+export function inferCategoryFromText(raw: string): Category {
+  const lower = raw.toLowerCase();
+  if (/chai|tea|snack|bakery|kattan|coffee|puff|samosa|biscuit/i.test(lower)) {
+    return 'Chai & Snacks';
+  }
+  if (/petrol|diesel|fuel|hpcl|indianoil|ioc|bpcl|shell|cng/i.test(lower)) {
+    return 'Petrol & Fuel';
+  }
+  if (/auto|bus|ksrtc|metro|uber|ola|rapido|taxi|fare/i.test(lower)) {
+    return 'Auto & Bus';
+  }
+  if (/swiggy|zomato|hotel|restaurant|cafe|biriyani|mess|parotta|burger|pizza/i.test(lower)) {
+    return 'Food Out';
+  }
+  if (/grocer|supermarket|provision|vegetable|fruit|milma|meat|fish|blinkit|zepto|instamart/i.test(lower)) {
+    return 'Groceries & Provisions';
+  }
+  if (/ksfe|chitty|chit/i.test(lower)) {
+    return 'KSFE / Chitty';
+  }
+  if (/gold\s*loan|muthoot|manappuram|pledge/i.test(lower)) {
+    return 'Gold Loan';
+  }
+  if (/kseb|electric|kwa|water|airtel|jio|vi\b|recharge|wifi|broadband|cylinder|gas/i.test(lower)) {
+    return 'Utilities & Bills';
+  }
+  if (/movie|cinema|pvr|theatre|inox|film/i.test(lower)) {
+    return 'Movies & Fun';
+  }
+  if (/rent|landlord|house\s*rent|pg\b/i.test(lower)) {
+    return 'Housing / Rent';
+  }
+  if (/salary|pay\s*credit|stipend|wages/i.test(lower)) {
+    return 'Salary';
+  }
+  if (/sip|zerodha|groww|mutual\s*fund|uti|hdfc\s*fund|shares|nifty/i.test(lower)) {
+    return 'SIP / Mutual Funds';
+  }
+  if (/hospital|medical|pharmacy|doctor|clinic|medicine|apollo/i.test(lower)) {
+    return 'Healthcare & Medical';
+  }
+  if (/home|family|amma|achan|veettilekku/i.test(lower)) {
+    return 'Home & Family';
+  }
+  if (/onam|vishu|festival|celebration|pooja/i.test(lower)) {
+    return 'Festival & Sinking';
+  }
+  if (/pocket|allowance/i.test(lower)) {
+    return 'Pocket Money';
+  }
+  if (/amazon|flipkart|myntra|shopping|dress|clothes/i.test(lower)) {
+    return 'Shopping & Lifestyle';
+  }
+  return 'Other';
+}
+

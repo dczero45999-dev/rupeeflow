@@ -3,6 +3,8 @@ export type RecurrenceType = 'one_time' | 'weekly' | 'recurring';
 
 export type Language = 'en' | 'ml';
 
+export type ThemeMode = 'dark' | 'light';
+
 export type Category =
   | 'Salary'
   | 'Freelance'
@@ -15,11 +17,19 @@ export type Category =
   | 'Utilities & Bills'
   | 'Petrol & Fuel'
   | 'Pocket Money'
+  | 'Chai & Snacks'
+  | 'Food Out'
+  | 'Auto & Bus'
+  | 'KSFE / Chitty'
+  | 'Gold Loan'
+  | 'Home & Family'
+  | 'Festival & Sinking'
   | 'Fuel & Commute'
   | 'Subscriptions / OTT'
   | 'Healthcare & Medical'
   | 'Dining & Outing'
   | 'Shopping & Lifestyle'
+  | 'Movies & Fun'
   | 'Insurance'
   | 'Other';
 
@@ -45,16 +55,90 @@ export interface FinanceItem {
   createdAt: string;
 }
 
+export interface SinkingFund {
+  id: string;
+  title: string;
+  titleMl: string;
+  targetAmount: number;
+  savedAmount: number;
+  targetMonth: string; // e.g. "Onam (Aug/Sep)", "Vishu (April)"
+  category: 'festival' | 'education' | 'emergency' | 'vehicle' | 'custom';
+  icon: string;
+  color: string;
+}
+
+export interface ChittyLoanItem {
+  id: string;
+  title: string;
+  titleMl: string;
+  type: 'chitty' | 'gold_loan' | 'emi' | 'bill';
+  monthlyAmount: number;
+  dividendDiscount?: number; // for KSFE chitty dividend deduction
+  dueDay: number; // 1..31
+  totalMonths?: number;
+  paidMonths?: number;
+  principalAmount?: number;
+  interestRatePerMonth?: number; // % per month for gold loan
+  institution: string; // e.g. "KSFE", "Muthoot", "Federal Bank", "KSEB"
+  isPaidThisMonth: boolean;
+  note?: string;
+}
+
+export interface FinancialGoal {
+  id: string;
+  title: string;
+  titleMl: string;
+  targetAmount: number;
+  savedAmount: number;
+  timeframeMonths: number;
+  icon: string;
+  category: string;
+}
+
+export interface NightCheckIn {
+  date: string; // YYYY-MM-DD
+  mood: 'great' | 'okay' | 'overspent';
+  note: string;
+  spentToday: number;
+  savedToday: number;
+  timestamp: string;
+}
+
+export interface ParsedSMS {
+  amount: number;
+  type: 'debit' | 'credit';
+  merchant: string;
+  category: Category;
+  date: string;
+  accountOrVpa?: string;
+  rawText: string;
+}
+
 export interface UserSettings {
   currentBalance: number;
   monthlySavingsGoal: number;
   selectedMonth: number; // 0 - 11
   selectedYear: number;
   language?: Language;
+  theme?: ThemeMode;
+  userName?: string;
+  streakCount?: number;
+  lastCheckInDate?: string;
+  dailySavingsJar?: number;
+  largeText?: boolean;
+  pinEnabled?: boolean;
+  pinCode?: string;
   hideBalances?: boolean;
   weeklyPaydayEnabled?: boolean;
   weeklyPaydayDay?: number; // 0..6 (default 5 = Friday)
   weeklyPaydayAmount?: number;
+  customCurrencyRates?: {
+    AED?: number;
+    SAR?: number;
+    QAR?: number;
+    OMR?: number;
+    KWD?: number;
+  };
 }
 
 export interface Budget503020Metrics {

@@ -30,6 +30,7 @@ interface SettingsModalProps {
   onImportJSON: (importedItems: FinanceItem[], importedSettings: UserSettings) => void;
   language?: Language;
   onToggleLanguage?: () => void;
+  onOpenGulfConverter?: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -44,10 +45,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onImportJSON,
   language = 'en',
   onToggleLanguage,
+  onOpenGulfConverter,
 }) => {
   const t = TRANSLATIONS[language];
   const [balanceDraft, setBalanceDraft] = useState(settings.currentBalance.toString());
   const [savingsDraft, setSavingsDraft] = useState(settings.monthlySavingsGoal.toString());
+  const [userNameDraft, setUserNameDraft] = useState(settings.userName || 'Friend');
+  const [largeText, setLargeText] = useState(Boolean(settings.largeText));
+  const [pinEnabled, setPinEnabled] = useState(Boolean(settings.pinEnabled));
+  const [pinCodeDraft, setPinCodeDraft] = useState(settings.pinCode || '');
   const [weeklyPaydayEnabled, setWeeklyPaydayEnabled] = useState(Boolean(settings.weeklyPaydayEnabled));
   const [weeklyPaydayDay, setWeeklyPaydayDay] = useState(
     typeof settings.weeklyPaydayDay === 'number' ? settings.weeklyPaydayDay : 5
@@ -65,12 +71,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   useEffect(() => {
     setBalanceDraft(settings.currentBalance.toString());
     setSavingsDraft(settings.monthlySavingsGoal.toString());
+    setUserNameDraft(settings.userName || 'Friend');
+    setLargeText(Boolean(settings.largeText));
+    setPinEnabled(Boolean(settings.pinEnabled));
+    setPinCodeDraft(settings.pinCode || '');
     setWeeklyPaydayEnabled(Boolean(settings.weeklyPaydayEnabled));
     setWeeklyPaydayDay(typeof settings.weeklyPaydayDay === 'number' ? settings.weeklyPaydayDay : 5);
     setWeeklyPaydayAmount((settings.weeklyPaydayAmount || 5000).toString());
   }, [
     settings.currentBalance,
     settings.monthlySavingsGoal,
+    settings.userName,
+    settings.largeText,
+    settings.pinEnabled,
+    settings.pinCode,
     settings.weeklyPaydayEnabled,
     settings.weeklyPaydayDay,
     settings.weeklyPaydayAmount,
@@ -89,6 +103,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       onUpdateSettings({
         currentBalance: balance,
         monthlySavingsGoal: savings,
+        userName: userNameDraft.trim() || 'Friend',
+        largeText,
+        pinEnabled,
+        pinCode: pinCodeDraft.trim(),
         weeklyPaydayEnabled,
         weeklyPaydayDay,
         weeklyPaydayAmount: paydayAmt,
@@ -293,6 +311,100 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </p>
                 </div>
               )}
+            </div>
+
+            {/* User Name & Personalization */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-medium text-slate-400 block mb-1">
+                  {t.namePrompt}
+                </label>
+                <input
+                  type="text"
+                  value={userNameDraft}
+                  onChange={(e) => setUserNameDraft(e.target.value)}
+                  placeholder="e.g. Rahul / അനന്യ"
+                  className="w-full px-3 py-2 text-base sm:text-xs bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-emerald-500 min-h-[44px]"
+                />
+              </div>
+
+              {/* Gulf Currency Quick Action */}
+              <div className="flex flex-col justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenGulfConverter?.();
+                  }}
+                  className="w-full py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-cyan-300 text-xs font-semibold rounded-lg border border-cyan-500/30 flex items-center justify-center gap-2 cursor-pointer min-h-[44px]"
+                >
+                  <Globe className="w-4 h-4 text-cyan-400" />
+                  <span>{t.gulfSupportTitle}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Accessibility & Security Controls Box */}
+            <div className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
+              {/* Large Text Accessibility Toggle */}
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-semibold text-slate-200 block">
+                    {t.largeTextLabel}
+                  </span>
+                  <span className="text-[11px] text-slate-400">
+                    High contrast & increased font size
+                  </span>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer min-h-[36px]">
+                  <input
+                    type="checkbox"
+                    checked={largeText}
+                    onChange={(e) => setLargeText(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                </label>
+              </div>
+
+              {/* 4-Digit PIN Security Lock */}
+              <div className="pt-2 border-t border-slate-800 space-y-2">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="text-xs font-semibold text-amber-300 block">
+                      {t.pinSecurityTitle}
+                    </span>
+                    <span className="text-[11px] text-slate-400">
+                      {t.pinSecuritySubtitle}
+                    </span>
+                  </div>
+                  <label className="relative inline-flex items-center cursor-pointer min-h-[36px]">
+                    <input
+                      type="checkbox"
+                      checked={pinEnabled}
+                      onChange={(e) => setPinEnabled(e.target.checked)}
+                      className="sr-only peer"
+                    />
+                    <div className="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-600"></div>
+                  </label>
+                </div>
+
+                {pinEnabled && (
+                  <div>
+                    <label className="text-[11px] text-slate-400 block mb-1">
+                      {t.setPinPrompt} (4 Digits)
+                    </label>
+                    <input
+                      type="password"
+                      maxLength={4}
+                      value={pinCodeDraft}
+                      onChange={(e) => setPinCodeDraft(e.target.value.replace(/\D/g, ''))}
+                      placeholder="e.g. 1234"
+                      className="w-32 px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white font-mono text-center tracking-widest text-lg focus:outline-none focus:border-amber-500"
+                    />
+                  </div>
+                )}
+              </div>
             </div>
 
             <button

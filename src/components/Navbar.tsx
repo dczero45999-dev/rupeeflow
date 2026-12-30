@@ -13,6 +13,7 @@ interface NavbarProps {
   onToggleLanguage: () => void;
   hideBalances: boolean;
   onToggleHideBalances: () => void;
+  onOpenGulfConverter?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -24,6 +25,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleLanguage,
   hideBalances,
   onToggleHideBalances,
+  onOpenGulfConverter,
 }) => {
   const t = TRANSLATIONS[language];
 
@@ -41,7 +43,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Zone 2: Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-5 text-xs font-medium text-slate-400">
+        <nav className="hidden lg:flex items-center gap-4 text-xs font-medium text-slate-400 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => onNavigate('overview')}
@@ -53,21 +55,39 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('visual-graph')}
+            onClick={() => onNavigate('sinking-funds')}
             className={`transition-colors whitespace-nowrap cursor-pointer hover:text-white py-2 ${
-              activeSection === 'visual-graph' ? 'text-emerald-400 font-semibold' : ''
+              activeSection === 'sinking-funds' ? 'text-emerald-400 font-semibold' : ''
             }`}
           >
-            {t.visualGraphTitle}
+            {language === 'ml' ? 'ഫണ്ടുകൾ' : 'Sinking Funds'}
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('budget-503020')}
+            onClick={() => onNavigate('chitty-loans')}
             className={`transition-colors whitespace-nowrap cursor-pointer hover:text-white py-2 ${
-              activeSection === 'budget-503020' ? 'text-emerald-400 font-semibold' : ''
+              activeSection === 'chitty-loans' ? 'text-emerald-400 font-semibold' : ''
             }`}
           >
-            {t.budget503020Title}
+            {language === 'ml' ? 'ചിട്ടി & ലോൺ' : 'Chitty & Loans'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('goals')}
+            className={`transition-colors whitespace-nowrap cursor-pointer hover:text-white py-2 ${
+              activeSection === 'goals' ? 'text-emerald-400 font-semibold' : ''
+            }`}
+          >
+            {language === 'ml' ? 'ലക്ഷ്യങ്ങൾ' : 'Goals'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('coach')}
+            className={`transition-colors whitespace-nowrap cursor-pointer hover:text-white py-2 ${
+              activeSection === 'coach' ? 'text-teal-400 font-semibold' : ''
+            }`}
+          >
+            {language === 'ml' ? 'കോച്ച്' : 'Coach'}
           </button>
           <button
             type="button"
@@ -95,15 +115,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             }`}
           >
             {t.simulator}
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('manager')}
-            className={`transition-colors whitespace-nowrap cursor-pointer hover:text-white py-2 ${
-              activeSection === 'manager' ? 'text-emerald-400 font-semibold' : ''
-            }`}
-          >
-            {t.manager}
           </button>
         </nav>
 
@@ -145,6 +156,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               {language === 'en' ? 'മ' : 'EN'}
             </span>
           </button>
+
+          {/* Gulf Pravasi Currency Quick Converter */}
+          {onOpenGulfConverter && (
+            <button
+              type="button"
+              onClick={onOpenGulfConverter}
+              className="px-2 py-2 rounded-lg bg-slate-900 border border-slate-700/80 hover:border-cyan-500/80 text-xs font-mono font-bold text-cyan-300 hover:text-cyan-200 transition-all cursor-pointer flex items-center gap-1 shadow-sm min-h-[44px]"
+              title={t.gulfSupportTitle}
+              aria-label="Gulf Currency Converter"
+            >
+              <span className="text-sm">🇦🇪</span>
+              <span className="text-[11px] font-bold">AED</span>
+            </button>
+          )}
 
           {/* PWA Install Button */}
           <PWAInstallButton language={language} variant="nav" />
